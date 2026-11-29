@@ -6,7 +6,7 @@
  *   title: "Power hogs"
  *   period: month        # day | month | year
  *   rows: 5              # rows shown before "Show more"
- *   entity: sensor.power_hog_finder_total_cost_per_month
+ *   entity: sensor.power_hog_finder_total_cost_per_month  # only needed with two entries
  */
 
 const CARD_VERSION = "0.1.0";
@@ -70,6 +70,12 @@ class PowerHogFinderCard extends HTMLElement {
   }
 
   static getConfigForm() {
+    // No entity field: the card finds the integration's overview sensor on
+    // its own. Picking a device sensor there emptied the card (29.11.).
+    const de = (document.documentElement.lang || navigator.language || "en").startsWith("de");
+    const labels = de
+      ? { title: "Titel", period: "Zeitraum beim Öffnen", rows: "Zeilen vor „weitere zeigen“" }
+      : { title: "Title", period: "Period when opened", rows: "Rows before \"Show more\"" };
     return {
       schema: [
         { name: "title", selector: { text: {} } },
@@ -79,19 +85,16 @@ class PowerHogFinderCard extends HTMLElement {
             select: {
               mode: "dropdown",
               options: [
-                { value: "day", label: "Day / Tag" },
-                { value: "month", label: "Month / Monat" },
-                { value: "year", label: "Year / Jahr" },
+                { value: "day", label: de ? "Tag" : "Day" },
+                { value: "month", label: de ? "Monat" : "Month" },
+                { value: "year", label: de ? "Jahr" : "Year" },
               ],
             },
           },
         },
         { name: "rows", selector: { number: { min: 1, max: 30, mode: "box" } } },
-        {
-          name: "entity",
-          selector: { entity: { integration: "power_hog_finder", domain: "sensor" } },
-        },
       ],
+      computeLabel: (schema) => labels[schema.name] || schema.name,
     };
   }
 
@@ -126,7 +129,10 @@ class PowerHogFinderCard extends HTMLElement {
 
   _findEntity() {
     const states = this._hass?.states || {};
-    if (this._config?.entity) return states[this._config.entity] ? this._config.entity : null;
+    // An entity set in the config only counts when it is the overview sensor
+    // (it carries the ranking); anything else falls back to the search.
+    const configured = this._config?.entity;
+    if (configured && states[configured]?.attributes?.power_hog_finder === true) return configured;
     const byAttr = Object.keys(states).find(
       (id) => id.startsWith("sensor.") && states[id].attributes?.power_hog_finder === true
     );
@@ -259,7 +265,8 @@ class PowerHogFinderCard extends HTMLElement {
       const isZero = !(value > 0);
       const width = top > 0 && !isZero ? Math.max(2, (value / top) * 100) : 0;
       const days = Math.floor((d.data_hours || 0) / 24);
-      const young = d.data_hours && d.data_hours < (a.window_days || 7) * 24;
+      // Only mention a short history when at least a full day is missing.
+      const young = d.data_hours && d.data_hours < ((a.window_days || 7) - 1) * 24;
       const note = isZero
         ? `<span class="note">${this._esc(t.zero)}</span>`
         : young

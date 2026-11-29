@@ -74,7 +74,12 @@ async def _async_register_frontend_resources(hass: HomeAssistant) -> None:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(CARD_URL_PATH, str(www_dir), False)]
     )
-    base_url = f"{CARD_URL_PATH}/{CARD_FILENAME}?v={version}"
+    # Version plus file time: a changed card reaches the browser even when
+    # the version number stays the same (manual installs, test builds).
+    card_mtime = int(
+        (await hass.async_add_executor_job((www_dir / CARD_FILENAME).stat)).st_mtime
+    )
+    base_url = f"{CARD_URL_PATH}/{CARD_FILENAME}?v={version}-{card_mtime}"
     add_extra_js_url(hass, base_url)
     await _async_sync_lovelace_resource(hass, f"{base_url}&via=resource")
     hass.data.setdefault(DOMAIN, {})["_frontend_registered"] = True
