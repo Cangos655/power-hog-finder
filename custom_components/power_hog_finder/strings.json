@@ -1,0 +1,108 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Electricity price",
+        "description": "Enter what you pay per kWh. With a dynamic tariff (e.g. Tibber), also pick the price sensor: it is then used hour by hour and the fixed price only fills gaps.",
+        "data": {
+          "price": "Price per kWh",
+          "price_entity": "Price sensor (optional)"
+        },
+        "data_description": {
+          "price": "Your gross price in cents per kWh, as on your electricity bill.",
+          "price_entity": "A sensor with the current price in EUR/kWh or ct/kWh."
+        }
+      }
+    },
+    "error": {
+      "price_entity_not_found": "This sensor does not exist.",
+      "price_entity_not_numeric": "This sensor does not show a number."
+    },
+    "abort": {
+      "already_configured": "Power Hog Finder is already set up. Add devices to the existing entry."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Price and period",
+        "data": {
+          "price": "Price per kWh",
+          "price_entity": "Price sensor (optional)",
+          "window_days": "Average over"
+        },
+        "data_description": {
+          "price": "Your gross price in cents per kWh.",
+          "price_entity": "A sensor with the current price in EUR/kWh or ct/kWh.",
+          "window_days": "The last 7 days react faster to changes, 30 days even out unusual weeks."
+        }
+      }
+    },
+    "error": {
+      "price_entity_not_found": "This sensor does not exist.",
+      "price_entity_not_numeric": "This sensor does not show a number."
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Device",
+      "initiate_flow": {
+        "user": "Add device"
+      },
+      "step": {
+        "user": {
+          "title": "Add device",
+          "description": "Pick the energy sensor of the smart plug (kWh). If the plug only reports power (W), pick that instead.",
+          "data": {
+            "name": "Name",
+            "energy_entity": "Energy sensor (kWh)",
+            "power_entity": "Power sensor (W)"
+          },
+          "data_description": {
+            "name": "Leave empty to use the plug's name.",
+            "energy_entity": "Preferred: counts every kWh exactly.",
+            "power_entity": "Only used when no energy sensor is set."
+          }
+        },
+        "reconfigure": {
+          "title": "Change device",
+          "data": {
+            "name": "Name",
+            "energy_entity": "Energy sensor (kWh)",
+            "power_entity": "Power sensor (W)"
+          },
+          "data_description": {
+            "name": "Leave empty to use the plug's name.",
+            "energy_entity": "Preferred: counts every kWh exactly.",
+            "power_entity": "Only used when no energy sensor is set."
+          }
+        }
+      },
+      "error": {
+        "sensor_required": "Pick an energy sensor or a power sensor.",
+        "sensor_already_used": "This sensor already belongs to another device."
+      },
+      "abort": {
+        "reconfigure_successful": "Device updated."
+      }
+    }
+  },
+  "selector": {
+    "window_days": {
+      "options": {
+        "7": "7 days",
+        "30": "30 days"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cost_day": { "name": "Cost per day" },
+      "cost_month": { "name": "Cost per month" },
+      "cost_year": { "name": "Cost per year" },
+      "kwh_day": { "name": "Energy per day" },
+      "total_month": { "name": "Total cost per month" },
+      "top_hog": { "name": "Biggest power hog" }
+    }
+  }
+}

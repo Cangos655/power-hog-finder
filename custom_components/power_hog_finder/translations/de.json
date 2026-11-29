@@ -1,0 +1,108 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Strompreis",
+        "description": "Gib ein, was du pro kWh zahlst. Bei einem dynamischen Tarif (z. B. Tibber) wähle zusätzlich den Preis-Sensor: Er wird dann Stunde für Stunde verwendet, der feste Preis füllt nur Lücken.",
+        "data": {
+          "price": "Preis pro kWh",
+          "price_entity": "Preis-Sensor (optional)"
+        },
+        "data_description": {
+          "price": "Dein Bruttopreis in Cent pro kWh, wie auf der Stromrechnung.",
+          "price_entity": "Ein Sensor mit dem aktuellen Preis in EUR/kWh oder ct/kWh."
+        }
+      }
+    },
+    "error": {
+      "price_entity_not_found": "Diesen Sensor gibt es nicht.",
+      "price_entity_not_numeric": "Dieser Sensor zeigt keine Zahl."
+    },
+    "abort": {
+      "already_configured": "Power Hog Finder ist schon eingerichtet. Füge Geräte im vorhandenen Eintrag hinzu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Preis und Zeitraum",
+        "data": {
+          "price": "Preis pro kWh",
+          "price_entity": "Preis-Sensor (optional)",
+          "window_days": "Durchschnitt über"
+        },
+        "data_description": {
+          "price": "Dein Bruttopreis in Cent pro kWh.",
+          "price_entity": "Ein Sensor mit dem aktuellen Preis in EUR/kWh oder ct/kWh.",
+          "window_days": "7 Tage reagieren schneller auf Änderungen, 30 Tage gleichen ungewöhnliche Wochen aus."
+        }
+      }
+    },
+    "error": {
+      "price_entity_not_found": "Diesen Sensor gibt es nicht.",
+      "price_entity_not_numeric": "Dieser Sensor zeigt keine Zahl."
+    }
+  },
+  "config_subentries": {
+    "device": {
+      "entry_type": "Gerät",
+      "initiate_flow": {
+        "user": "Gerät hinzufügen"
+      },
+      "step": {
+        "user": {
+          "title": "Gerät hinzufügen",
+          "description": "Wähle den Energie-Sensor der Steckdose (kWh). Meldet die Steckdose nur die Leistung (W), wähle stattdessen diese.",
+          "data": {
+            "name": "Name",
+            "energy_entity": "Energie-Sensor (kWh)",
+            "power_entity": "Leistungs-Sensor (W)"
+          },
+          "data_description": {
+            "name": "Leer lassen, um den Namen der Steckdose zu übernehmen.",
+            "energy_entity": "Empfohlen: zählt jede kWh genau.",
+            "power_entity": "Wird nur genutzt, wenn kein Energie-Sensor gewählt ist."
+          }
+        },
+        "reconfigure": {
+          "title": "Gerät ändern",
+          "data": {
+            "name": "Name",
+            "energy_entity": "Energie-Sensor (kWh)",
+            "power_entity": "Leistungs-Sensor (W)"
+          },
+          "data_description": {
+            "name": "Leer lassen, um den Namen der Steckdose zu übernehmen.",
+            "energy_entity": "Empfohlen: zählt jede kWh genau.",
+            "power_entity": "Wird nur genutzt, wenn kein Energie-Sensor gewählt ist."
+          }
+        }
+      },
+      "error": {
+        "sensor_required": "Wähle einen Energie-Sensor oder einen Leistungs-Sensor.",
+        "sensor_already_used": "Dieser Sensor gehört schon zu einem anderen Gerät."
+      },
+      "abort": {
+        "reconfigure_successful": "Gerät geändert."
+      }
+    }
+  },
+  "selector": {
+    "window_days": {
+      "options": {
+        "7": "7 Tage",
+        "30": "30 Tage"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cost_day": { "name": "Kosten pro Tag" },
+      "cost_month": { "name": "Kosten pro Monat" },
+      "cost_year": { "name": "Kosten pro Jahr" },
+      "kwh_day": { "name": "Energie pro Tag" },
+      "total_month": { "name": "Gesamtkosten pro Monat" },
+      "top_hog": { "name": "Größter Stromfresser" }
+    }
+  }
+}

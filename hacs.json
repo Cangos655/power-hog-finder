@@ -1,0 +1,8 @@
+{
+  "name": "Power Hog Finder",
+  "render_readme": true,
+  "content_in_root": false,
+  "homeassistant": "2025.3.0",
+  "zip_release": true,
+  "filename": "power_hog_finder.zip"
+}
