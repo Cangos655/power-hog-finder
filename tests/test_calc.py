@@ -78,6 +78,14 @@ class DeviceCostTest(unittest.TestCase):
         cost = calc.device_cost(hourly, fixed_price=0.30)
         self.assertAlmostEqual(cost.kwh_day, 1.2)
 
+    def test_meter_with_gaps_uses_the_whole_span(self):
+        # A washing machine: 2 rows in 48 hours, the second holds 1 kWh
+        # used while the sensor was unavailable.
+        hourly = {0: 0.0, 47: 1.0}
+        cost = calc.device_cost(hourly, fixed_price=0.30, span_hours=48)
+        self.assertAlmostEqual(cost.kwh_day, 0.5)
+        self.assertEqual(cost.hours, 48)
+
     def test_no_data(self):
         self.assertIsNone(calc.device_cost({}, fixed_price=0.30))
         self.assertIsNone(calc.device_cost({0: None}, fixed_price=0.30))

@@ -157,7 +157,13 @@ class PowerHogCoordinator(DataUpdateCoordinator[HogData]):
                     _ts(row["start"]): row.get("change")
                     for row in stats.get(energy_id, [])
                 }
-                cost = device_cost(hourly, fixed_price, hourly_price, source="energy")
+                # Hours without a row (sensor unavailable, e.g. an appliance
+                # that drops off the network) are counted: their consumption
+                # is in the next row's change.
+                span = (end.timestamp() - min(hourly)) / 3600 if hourly else None
+                cost = device_cost(
+                    hourly, fixed_price, hourly_price, source="energy", span_hours=span
+                )
             elif power_id:
                 hourly = hourly_kwh_from_power(
                     {_ts(row["start"]): row.get("mean") for row in stats.get(power_id, [])}

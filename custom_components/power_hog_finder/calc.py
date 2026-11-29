@@ -73,12 +73,19 @@ def device_cost(
     fixed_price: float,
     hourly_price: dict | None = None,
     source: str = "energy",
+    span_hours: float | None = None,
 ) -> DeviceCost | None:
     """Average daily consumption and cost from hourly energy.
 
     fixed_price is in currency/kWh and is used for every hour that has no
     entry in hourly_price (or for all hours when hourly_price is empty).
     Negative hourly changes (meter reset) are ignored.
+
+    span_hours: the hours the data covers. For a meter (energy sensor) the
+    consumption of hours without a row (sensor unavailable) shows up in the
+    next row, so the average must be taken over the whole span, not over the
+    rows. Without it the number of rows is used (power sensors, where a
+    missing hour really is unknown).
     Returns None when there is no data.
     """
     values = {h: v for h, v in hourly_kwh.items() if v is not None}
@@ -99,11 +106,11 @@ def device_cost(
         kwh_total += kwh
         cost_total += kwh * price
 
-    hours = len(values)
+    hours = max(span_hours or 0, len(values))
     return DeviceCost(
         kwh_day=kwh_total / hours * 24,
         cost_day=cost_total / hours * 24,
-        hours=hours,
+        hours=round(hours),
         source=source,
         dynamic_price=priced_dynamically > 0,
     )
